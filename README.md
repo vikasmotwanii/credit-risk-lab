@@ -1,5 +1,7 @@
 # Credit Risk Lab
 
+**Live dashboard:** [Launch Credit Risk Lab](https://credit-risk-lab-1.streamlit.app/)
+
 An interactive credit risk and stress testing dashboard built with Python and Streamlit. The idea is to see how a deterioration in borrowing conditions can affect the expected loss on a loan.
 
 ## How it works
