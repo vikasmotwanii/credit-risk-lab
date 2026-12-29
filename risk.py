@@ -2,6 +2,8 @@
 
 from math import isfinite
 
+SCENARIOS = [("Base", 1.0, 0), ("Adverse", 1.5, 10), ("Severe", 2.5, 20)]
+
 
 def expected_loss(exposure, pd_percent, lgd_percent):
     """Calculate expected loss in euros using percentages from 0 to 100."""
@@ -16,13 +18,8 @@ def expected_loss(exposure, pd_percent, lgd_percent):
 def stress_test(exposure, pd_percent, lgd_percent):
     """Hold exposure fixed and increase PD and LGD under stress."""
     expected_loss(exposure, pd_percent, lgd_percent)
-    scenarios = [
-        ("Base", 1.0, 0),
-        ("Adverse", 1.5, 10),
-        ("Severe", 2.5, 20),
-    ]
     results = []
-    for name, pd_multiplier, lgd_increase in scenarios:
+    for name, pd_multiplier, lgd_increase in SCENARIOS:
         stressed_pd = min(100, pd_percent * pd_multiplier)
         stressed_lgd = min(100, lgd_percent + lgd_increase)
         results.append({

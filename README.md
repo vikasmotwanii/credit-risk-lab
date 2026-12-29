@@ -2,29 +2,44 @@
 
 **Live dashboard:** [Launch Credit Risk Lab](https://credit-risk-lab-1.streamlit.app/)
 
-An interactive credit risk and stress testing dashboard built with Python and Streamlit. The idea is to see how a deterioration in borrowing conditions can affect the expected loss on a loan.
+A Python and Streamlit dashboard for analysing credit risk on individual loans and a fictional corporate loan portfolio.
 
-## How it works
+## Dashboard
 
-The model calculates a simple one-year expected loss:
+- **Loan calculator:** change EAD, PD and LGD to calculate expected loss under three scenarios.
+- **Portfolio analysis:** 500 simulated corporate loans across six sectors, with exposure, expected loss and sector concentration.
+- **Stress testing:** compare total expected loss across scenarios and use the sensitivity heatmap to see how simultaneous PD and LGD shocks affect losses.
+- **CSV:** download the sample loan book, upload a compatible fictional portfolio, and export loan-level results or the sensitivity table.
 
-**Expected loss = Exposure at Default (EAD) × Probability of Default (PD) × Loss Given Default (LGD)**
+## Method
 
-- EAD is the amount exposed if the borrower defaults.
-- PD is the estimated probability of default over the chosen one-year horizon.
-- LGD is the proportion of exposure lost in the event of default, after recoveries.
+One-year expected loss = EAD × PD × LGD, where PD and LGD are percentages converted to decimals. EAD is exposure at default, PD is probability of default and LGD is the proportion lost after recoveries.
 
-For a hypothetical €100,000 loan, the default assumptions produce the following results:
+| Scenario | PD | LGD |
+|---|---|---|
+| Base | Original | Original |
+| Adverse | ×1.5 | +10 percentage points |
+| Severe | ×2.5 | +20 percentage points |
 
-| Scenario | PD | LGD | Expected loss |
-|---|---:|---:|---:|
-| Base | 5.0% | 40% | €2,000 |
-| Adverse | 7.5% | 50% | €3,750 |
-| Severe | 12.5% | 60% | €7,500 |
+PD and LGD are capped at 100%; EAD stays fixed. For a €100,000 loan with PD of 5% and LGD of 40%, the three expected losses are €2,000, €3,750 and €7,500.
 
-Under the severe scenario, the expected loss rises by €5,500 relative to base. The dashboard lets you change EAD, PD and LGD to see how the results respond.
+Portfolio expected loss is the sum of loan-level losses. Expected loss rate is total base loss divided by total exposure. Sector concentration is sector exposure divided by portfolio exposure. The heatmap varies PD multipliers and LGD increases across the entire portfolio.
 
-The adverse scenario multiplies PD by 1.5 and adds 10 percentage points to LGD. The severe scenario multiplies PD by 2.5 and adds 20 percentage points to LGD. Both inputs are capped at 100%; exposure remains fixed.
+The sample loan book is generated with a fixed seed, not from real bank data. Sector weights, PD and LGD ranges are illustrative. With the default 500 loans, total exposure is about €1.31 billion; base, adverse and severe expected losses are €22.67m, €41.69m and €82.28m respectively.
+
+## CSV format
+
+Use a UTF-8 comma-separated file with exactly these five columns:
+
+```csv
+loan_id,sector,ead_eur,pd_pct,lgd_pct
+L0001,Manufacturing,100000,5,40
+L0002,Energy,200000,3,45
+```
+
+PD and LGD are percentages from 0 to 100. EAD is in euros (0 to €1 trillion per row, positive portfolio total). Loan IDs must be unique. Each upload can contain 1–5,000 loans and must be under 2 MB. Blank values, invalid numbers and spreadsheet formulas in IDs or sector names are rejected. Only upload fictional data.
+
+The loan results export includes the three additional expected loss columns; use the original five input columns when uploading again.
 
 ## Run locally
 
@@ -33,22 +48,21 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-Open the local address displayed in the terminal.
-
-## Project files
-
-- `risk.py`: expected loss calculation and stress scenarios.
-- `app.py`: interactive dashboard with a scenario chart and results table.
-- `tests/test_risk.py`: automated checks for the model.
-
-Run the model tests with:
+Run the tests:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
+## Files
+
+- `risk.py`: single-loan calculation and scenario assumptions.
+- `portfolio.py`: synthetic loan generation, validation, portfolio and sector calculations.
+- `app.py`: dashboard and CSV controls.
+- `tests/`: tests for the calculations, CSV validation and dashboard.
+
 ## Limitations
 
-This model uses hypothetical inputs and illustrative stress assumptions. It does not estimate PD or LGD from real credit data, discount losses, model portfolio correlations or calculate IFRS 9 provisions or regulatory capital. Its purpose is to demonstrate the basic relationship between credit risk parameters and expected loss.
+This is a simple educational model, not an IFRS 9 provisioning or regulatory capital calculation. PD and LGD are inputs, not estimated from historical defaults. The stress factors are illustrative and do not model borrower correlations, maturity, discounting or changes in exposure.
 
 **Vikas Motwani**
