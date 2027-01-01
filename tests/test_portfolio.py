@@ -4,7 +4,7 @@ from io import StringIO
 import pandas as pd
 
 from portfolio import (analyse_loans, generate_loans, read_loans,
-                       sector_summary, sensitivity, validate_loans)
+                       sector_summary, sensitivity, validate_loans, loan_concentration)
 
 
 class PortfolioTests(unittest.TestCase):
@@ -34,6 +34,15 @@ class PortfolioTests(unittest.TestCase):
         self.assertAlmostEqual(sectors.exposure_share.sum(), 1)
         self.assertAlmostEqual(sectors.ead_eur.sum(), rows.ead_eur.sum())
         self.assertAlmostEqual(sectors.base_el_eur.sum(), rows.base_el_eur.sum())
+
+    def test_loan_concentration(self):
+        rows = analyse_loans(self.loans)
+        share, ranked = loan_concentration(rows, limit=1)
+        self.assertAlmostEqual(share, 2 / 3)
+        self.assertEqual(ranked.iloc[0]["loan_id"], "002")
+        self.assertAlmostEqual(ranked.iloc[0]["base_loss_share"], 10000 / 12000)
+        _, zero_loss = loan_concentration(analyse_loans(self.loans.assign(pd_pct=0)))
+        self.assertTrue(zero_loss["base_loss_share"].eq(0).all())
 
     def test_sensitivity_matches_base_and_severe(self):
         grid = sensitivity(self.loans)

@@ -7,7 +7,7 @@ A Python and Streamlit dashboard for analysing credit risk on individual loans a
 ## Dashboard
 
 - **Loan calculator:** change EAD, PD and LGD to calculate expected loss under three scenarios.
-- **Portfolio analysis:** 500 simulated corporate loans across six sectors, with exposure, expected loss and sector concentration.
+- **Portfolio analysis:** 500 simulated corporate loans across six sectors, with exposure, expected loss, sector concentration and the ten facilities contributing most to base expected loss.
 - **Stress testing:** compare total expected loss across scenarios and use the sensitivity heatmap to see how simultaneous PD and LGD shocks affect losses.
 - **CSV:** download the sample loan book, upload a compatible fictional portfolio, and export loan-level results or the sensitivity table.
 
@@ -23,7 +23,7 @@ One-year expected loss = EAD × PD × LGD, where PD and LGD are percentages conv
 
 PD and LGD are capped at 100%; EAD stays fixed. For a €100,000 loan with PD of 5% and LGD of 40%, the three expected losses are €2,000, €3,750 and €7,500.
 
-Portfolio expected loss is the sum of loan-level losses. Expected loss rate is total base loss divided by total exposure. Sector concentration is sector exposure divided by portfolio exposure. The heatmap varies PD multipliers and LGD increases across the entire portfolio.
+Portfolio expected loss is the sum of loan-level losses. Expected loss rate is total base loss divided by total exposure. Sector concentration is sector exposure divided by portfolio exposure. Loan concentration shows the share of exposure in the ten largest facilities and separately ranks the ten largest contributors to base expected loss. The heatmap varies PD multipliers and LGD increases across the entire portfolio.
 
 The sample loan book is generated with a fixed seed, not from real bank data. Sector weights, PD and LGD ranges are illustrative. With the default 500 loans, total exposure is about €1.31 billion; base, adverse and severe expected losses are €22.67m, €41.69m and €82.28m respectively.
 

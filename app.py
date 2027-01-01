@@ -3,7 +3,7 @@ import pandas as pd
 import streamlit as st
 
 from portfolio import (analyse_loans, generate_loans, read_loans,
-                       sector_summary, sensitivity, MAX_ROWS)
+                       sector_summary, sensitivity, loan_concentration, MAX_ROWS)
 from risk import SCENARIOS, stress_test
 
 st.set_page_config(page_title="Credit Risk Lab", page_icon="📊", layout="wide")
@@ -93,6 +93,24 @@ def portfolio_view(results):
         "base_el_eur": st.column_config.NumberColumn("Base EL (€)", format="€%.0f"),
         "adverse_el_eur": st.column_config.NumberColumn("Adverse EL (€)", format="€%.0f"),
         "severe_el_eur": st.column_config.NumberColumn("Severe EL (€)", format="€%.0f"),
+    })
+    st.subheader("Loan concentration")
+    count = min(10, len(results))
+    exposure_share, ranked = loan_concentration(results, count)
+    a, b = st.columns(2)
+    a.metric(f"Top {count} loans by exposure", f"{exposure_share:.1%}")
+    b.metric(f"Top {count} loans' share of base loss",
+             f"{ranked['base_loss_share'].sum():.1%}" if base > 0 else "N/A")
+    st.caption("Ranked separately by base expected loss; shares use the full portfolio as the denominator.")
+    watchlist = ranked[["loan_id", "sector", "ead_eur", "base_el_eur", "exposure_share", "base_loss_share"]].copy()
+    watchlist["exposure_share"] *= 100
+    watchlist["base_loss_share"] *= 100
+    st.dataframe(watchlist, hide_index=True, width="stretch", column_config={
+        "loan_id": "Loan ID", "sector": "Sector",
+        "ead_eur": st.column_config.NumberColumn("Exposure (€)", format="€%.0f"),
+        "base_el_eur": st.column_config.NumberColumn("Base EL (€)", format="€%.0f"),
+        "exposure_share": st.column_config.NumberColumn("Exposure share (%)", format="%.2f"),
+        "base_loss_share": st.column_config.NumberColumn("Base loss share (%)", format="%.2f"),
     })
     st.subheader("Loan book")
     st.dataframe(results, hide_index=True, width="stretch", height=330,

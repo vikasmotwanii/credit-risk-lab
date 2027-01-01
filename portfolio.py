@@ -106,3 +106,16 @@ def sensitivity(loans):
             rows.append({"PD multiplier": multiplier, "LGD increase (pp)": increase,
                          "Expected loss (€)": scenario_loss(loans, multiplier, increase).sum()})
     return pd.DataFrame(rows)
+
+
+def loan_concentration(results, limit=10):
+    """Return top exposure share and loans with the largest base loss."""
+    total_exposure = results["ead_eur"].sum()
+    total_loss = results["base_el_eur"].sum()
+    exposure_share = results["ead_eur"].nlargest(limit).sum() / total_exposure
+    ranked = results.sort_values(
+        ["base_el_eur", "loan_id"], ascending=[False, True]
+    ).head(limit).copy()
+    ranked["exposure_share"] = ranked["ead_eur"] / total_exposure
+    ranked["base_loss_share"] = ranked["base_el_eur"] / total_loss if total_loss > 0 else 0.0
+    return exposure_share, ranked
